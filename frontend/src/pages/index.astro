@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
+import FloatNav from '../components/FloatNav.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog')).sort(
@@ -33,53 +34,6 @@ const planets = posts.map((post, index) => ({
 				padding: 0;
 				max-width: none;
 				overflow: hidden;
-			}
-
-			.orbit-tag {
-				position: fixed;
-				left: 1.25rem;
-				top: 1.15rem;
-				padding: 0.36rem 0.72rem;
-				border-radius: 999px;
-				background: rgba(33, 33, 33, 0.64);
-				backdrop-filter: blur(8px);
-				border: 1px solid rgba(136, 178, 255, 0.22);
-				color: #d8e9ff;
-				font-size: 0.76rem;
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-			}
-
-			.float-nav {
-				position: fixed;
-				top: 1.05rem;
-				right: 1.1rem;
-				display: flex;
-				gap: 0.55rem;
-				z-index: 4;
-			}
-
-			.float-nav a,
-			.float-nav span {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				padding: 0.42rem 0.95rem;
-				border-radius: 999px;
-				font-size: 0.82rem;
-				font-weight: 700;
-				letter-spacing: 0.02em;
-				text-decoration: none;
-				color: var(--text-primary);
-				background: var(--bg-secondary);
-				border: 1px solid var(--border-color);
-				backdrop-filter: blur(9px);
-			}
-
-			.float-nav span {
-				background: rgba(50, 66, 94, 0.74);
-				border-color: rgba(131, 175, 255, 0.44);
-				color: #e8f2ff;
 			}
 
 			.profile-card {
@@ -122,12 +76,6 @@ const planets = posts.map((post, index) => ({
 			}
 
 			@media (max-width: 680px) {
-				.float-nav {
-					top: auto;
-					bottom: 1rem;
-					right: 1rem;
-				}
-
 				.profile-grid {
 					grid-template-columns: 1fr;
 				}
@@ -146,13 +94,7 @@ const planets = posts.map((post, index) => ({
 			<canvas id="global-galaxy-canvas" tabindex="-1"></canvas>
 		</div>
 		<main>
-			<div class="orbit-tag">XIAOYING ORBIT</div>
-
-			<nav class="float-nav" aria-label="Page switcher">
-				<span>Home</span>
-				<a href="/blog">Blog</a>
-				<a href="/about">About</a>
-			</nav>
+			<FloatNav current="home" />
 
 			<section class="profile-card" aria-label="用户信息">
 				<div class="profile-title">Profile Beacon</div>

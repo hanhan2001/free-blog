@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
+import FloatNav from '../components/FloatNav.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
@@ -47,45 +48,6 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 				letter-spacing: 0.08em;
 				text-transform: uppercase;
 				z-index: 10;
-			}
-
-			.top-nav {
-				position: fixed;
-				top: 1.05rem;
-				right: 1.1rem;
-				display: flex;
-				gap: 0.5rem;
-				z-index: 10;
-			}
-
-			.top-nav a,
-			.top-nav span {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				padding: 0.42rem 0.95rem;
-				border-radius: 999px;
-				font-size: 0.82rem;
-				font-weight: 700;
-				letter-spacing: 0.02em;
-				text-decoration: none;
-				color: var(--text-primary);
-				background: var(--bg-secondary);
-				border: 1px solid var(--border-color);
-				backdrop-filter: blur(9px);
-				transition: all 0.2s ease;
-			}
-
-			.top-nav a:hover {
-				background: rgba(50, 66, 94, 0.85);
-				border-color: rgba(131, 175, 255, 0.44);
-				color: #e8f2ff;
-			}
-
-			.top-nav span {
-				background: rgba(50, 66, 94, 0.74);
-				border-color: rgba(131, 175, 255, 0.44);
-				color: #e8f2ff;
 			}
 
 			.article-content {
@@ -283,19 +245,6 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 			}
 
 			@media (max-width: 700px) {
-				.orbit-tag {
-					left: 0.8rem;
-					top: 0.75rem;
-				}
-
-				.top-nav {
-					top: auto;
-					bottom: calc(0.8rem + env(safe-area-inset-bottom));
-					left: 50%;
-					right: auto;
-					transform: translateX(-50%);
-				}
-
 				.article-content {
 					padding: 1rem;
 					margin-bottom: 3.4rem;
@@ -314,12 +263,7 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 			<canvas id="global-galaxy-canvas" tabIndex="-1"></canvas>
 		</div>
 		<main>
-			<div class="orbit-tag">XIAOYING ARTICLE</div>
-			<nav class="top-nav" aria-label="Page switcher">
-				<a href="/">Home</a>
-				<a href="/blog">Blog</a>
-				<span>Article</span>
-			</nav>
+			<FloatNav current="article" />
 
 			<div class="blog-layout">
 				{headings && headings.length > 0 && (
