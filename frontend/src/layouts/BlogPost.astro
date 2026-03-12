@@ -39,7 +39,7 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 				top: 1.15rem;
 				padding: 0.36rem 0.72rem;
 				border-radius: 999px;
-				background: rgba(33, 33, 33, 0.64);
+				background: var(--bg-primary);
 				backdrop-filter: blur(8px);
 				border: 1px solid rgba(136, 178, 255, 0.22);
 				color: #d8e9ff;
@@ -70,7 +70,7 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 				letter-spacing: 0.02em;
 				text-decoration: none;
 				color: var(--text-primary);
-				background: rgba(38, 38, 38, 0.75);
+				background: var(--bg-secondary);
 				border: 1px solid var(--border-color);
 				backdrop-filter: blur(9px);
 				transition: all 0.2s ease;
@@ -94,7 +94,7 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 				border-radius: 18px;
 				background:
 					radial-gradient(circle at 100% 0%, rgba(120, 170, 255, 0.16), transparent 48%),
-					rgba(24, 24, 24, 0.8);
+					var(--bg-secondary);
 				backdrop-filter: blur(12px);
 				border: 1px solid rgba(149, 179, 226, 0.2);
 				box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
@@ -159,9 +159,9 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 			.toc-card {
 				padding: 0.95rem;
 				border-radius: 14px;
-				background: rgba(33, 33, 33, 0.86);
+				background: var(--bg-secondary);
 				backdrop-filter: blur(10px);
-				border: 1px solid rgba(62, 62, 62, 0.9);
+				border: 1px solid var(--border-color);
 				box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 			}
 

@@ -25,7 +25,9 @@ const { title, description, image = FallbackImage } = Astro.props;
 	window.__astroNavigate = navigate;
 </script>
 <script src="/vendor/three.min.js" defer></script>
-<script type="module" src="/js/galaxy-spa/index.js"></script>
+<script type="module">
+	import '/src/scripts/galaxy-spa/index.ts';
+</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

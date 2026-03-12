@@ -15,6 +15,8 @@
 	--bg-primary: #212121;
 	--bg-secondary: #262626;
 	--bg-elevated: #262626;
+	--bg-card: #262626;
+	--bg-card-hover: #2a2a2a;
 	--border-color: #2f2f2f;
 	--text-primary: rgb(var(--black));
 	--text-secondary: rgb(var(--gray-dark));
