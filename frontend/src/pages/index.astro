@@ -1,0 +1,175 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const planets = posts.map((post, index) => ({
+	slug: post.id,
+	title: post.data.title,
+	description: post.data.description ?? '',
+	index,
+}));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			body {
+				overflow: hidden;
+			}
+
+			main {
+				position: fixed;
+				inset: 0;
+				width: 100vw;
+				height: 100vh;
+				margin: 0;
+				padding: 0;
+				max-width: none;
+				overflow: hidden;
+			}
+
+			.orbit-tag {
+				position: fixed;
+				left: 1.25rem;
+				top: 1.15rem;
+				padding: 0.36rem 0.72rem;
+				border-radius: 999px;
+				background: rgba(33, 33, 33, 0.64);
+				backdrop-filter: blur(8px);
+				border: 1px solid rgba(136, 178, 255, 0.22);
+				color: #d8e9ff;
+				font-size: 0.76rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.float-nav {
+				position: fixed;
+				top: 1.05rem;
+				right: 1.1rem;
+				display: flex;
+				gap: 0.55rem;
+				z-index: 4;
+			}
+
+			.float-nav a,
+			.float-nav span {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0.42rem 0.95rem;
+				border-radius: 999px;
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+				text-decoration: none;
+				color: var(--text-primary);
+				background: rgba(38, 38, 38, 0.75);
+				border: 1px solid var(--border-color);
+				backdrop-filter: blur(9px);
+			}
+
+			.float-nav span {
+				background: rgba(50, 66, 94, 0.74);
+				border-color: rgba(131, 175, 255, 0.44);
+				color: #e8f2ff;
+			}
+
+			.profile-card {
+				position: fixed;
+				left: 1.15rem;
+				bottom: 1.2rem;
+				width: min(92vw, 520px);
+				padding: 0.95rem 1.08rem;
+				border-radius: 15px;
+				background: rgba(30, 30, 30, 0.8);
+				backdrop-filter: blur(12px);
+				border: 1px solid rgba(149, 179, 226, 0.2);
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+				color: var(--text-primary);
+				font-size: 0.88rem;
+				line-height: 1.45;
+			}
+
+			.profile-title {
+				font-size: 0.78rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #9fc9ff;
+				margin-bottom: 0.55rem;
+			}
+
+			.profile-grid {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0.32rem 0.95rem;
+			}
+
+			.profile-grid a {
+				color: #9fd0ff;
+				text-decoration: none;
+			}
+
+			.profile-grid a:hover {
+				text-decoration: underline;
+			}
+
+			@media (max-width: 680px) {
+				.float-nav {
+					top: auto;
+					bottom: 1rem;
+					right: 1rem;
+				}
+
+				.profile-grid {
+					grid-template-columns: 1fr;
+				}
+
+				.profile-card {
+					font-size: 0.84rem;
+					left: 0.8rem;
+					bottom: 4.6rem;
+					width: calc(100vw - 1.6rem);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div id="global-galaxy-bg" transition:name="galaxy-bg" transition:persist>
+			<canvas id="global-galaxy-canvas" tabindex="-1"></canvas>
+		</div>
+		<main>
+			<div class="orbit-tag">XIAOYING ORBIT</div>
+
+			<nav class="float-nav" aria-label="Page switcher">
+				<span>Home</span>
+				<a href="/blog">Blog</a>
+				<a href="/about">About</a>
+			</nav>
+
+			<section class="profile-card" aria-label="用户信息">
+				<div class="profile-title">Profile Beacon</div>
+				<div class="profile-grid">
+					<div>名称: 筱樱</div>
+					<div>出生日期: 2005/09/24</div>
+					<div>QQ: 764932129</div>
+					<div>Email: <a href="mailto:764932129@qq.com">764932129@qq.com</a></div>
+					<div>Github: <a href="https://github.com/hanhan2001" target="_blank" rel="noreferrer">hanhan2001</a></div>
+					<div>Discord: hanhan1418</div>
+				</div>
+			</section>
+		</main>
+
+		<script is:inline define:vars={{ planets }}>
+			window.__BLOG_PLANETS__ = planets;
+			window.dispatchEvent(new CustomEvent('blog-planets-updated'));
+		</script>
+	</body>
+</html>

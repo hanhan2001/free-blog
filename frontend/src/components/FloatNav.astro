@@ -1,0 +1,99 @@
+---
+interface Props {
+	current: 'home' | 'blog' | 'article';
+}
+
+const { current } = Astro.props;
+
+const links = [
+	{ href: '/', label: 'Home', key: 'home' },
+	{ href: '/blog', label: 'Blog', key: 'blog' },
+] as const;
+---
+
+<div class="orbit-tag">XIAOYING ORBIT</div>
+<nav class="float-nav" aria-label="Page switcher">
+	{links.map((link) => (
+		<>
+			{current === link.key ? (
+				<span>{link.label}</span>
+			) : (
+				<a href={link.href}>{link.label}</a>
+			)}
+		</>
+	))}
+</nav>
+
+<style>
+	.orbit-tag {
+		position: fixed;
+		left: 1.25rem;
+		top: 1.15rem;
+		padding: 0.36rem 0.72rem;
+		border-radius: 999px;
+		background: rgba(33, 33, 33, 0.64);
+		backdrop-filter: blur(8px);
+		border: 1px solid rgba(136, 178, 255, 0.22);
+		color: #d8e9ff;
+		font-size: 0.76rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		z-index: 100;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.float-nav {
+		position: fixed;
+		top: 1.05rem;
+		right: 1.1rem;
+		display: flex;
+		gap: 0.55rem;
+		z-index: 100;
+		pointer-events: auto;
+	}
+
+	.float-nav a,
+	.float-nav span {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.42rem 0.95rem;
+		border-radius: 999px;
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		text-decoration: none;
+		color: var(--text-primary);
+		background: rgba(38, 38, 38, 0.75);
+		border: 1px solid var(--border-color);
+		backdrop-filter: blur(9px);
+		transition: all 0.2s ease;
+	}
+
+	.float-nav a:hover {
+		background: rgba(50, 66, 94, 0.85);
+		border-color: rgba(131, 175, 255, 0.44);
+		color: #e8f2ff;
+	}
+
+	.float-nav span {
+		background: rgba(50, 66, 94, 0.74);
+		border-color: rgba(131, 175, 255, 0.44);
+		color: #e8f2ff;
+	}
+
+	@media (max-width: 680px) {
+		.orbit-tag {
+			left: 0.8rem;
+			top: 0.75rem;
+		}
+
+		.float-nav {
+			top: auto;
+			bottom: calc(0.8rem + env(safe-area-inset-bottom));
+			right: 50%;
+			transform: translateX(50%);
+		}
+	}
+</style>

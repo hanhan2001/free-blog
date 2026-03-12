@@ -1,0 +1,110 @@
+---
+---
+<button id="back-to-top-btn" aria-label="Back to Top">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>
+  </svg>
+</button>
+
+<style>
+  #back-to-top-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s, transform 0.2s, background-color 0.2s, color 0.2s;
+    box-shadow: none;
+    z-index: 9999;
+    border: 1px solid var(--border-color);
+    padding: 0;
+  }
+
+  #back-to-top-btn.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  #back-to-top-btn:hover {
+    transform: translateY(-2px);
+    background-color: var(--accent);
+    color: var(--text-heading);
+    border-color: var(--accent);
+  }
+
+  #back-to-top-btn svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: currentColor;
+  }
+
+  @media (max-width: 720px) {
+    #back-to-top-btn {
+      bottom: 1rem;
+      right: 1rem;
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  function initBackToTop() {
+    const backToTopButton = document.getElementById('back-to-top-btn');
+
+    if (backToTopButton) {
+      const toggleButton = () => {
+        if (window.scrollY > 300) {
+          backToTopButton.classList.add('visible');
+        } else {
+          backToTopButton.classList.remove('visible');
+        }
+      };
+
+      window.addEventListener('scroll', toggleButton);
+      
+      // Initial check
+      toggleButton();
+
+      const onClick = () => {
+        if (window.lenis) {
+          window.lenis.scrollTo(0);
+        } else {
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+          });
+        }
+      };
+
+      backToTopButton.addEventListener('click', onClick);
+
+      // Cleanup function
+      return () => {
+        window.removeEventListener('scroll', toggleButton);
+        backToTopButton.removeEventListener('click', onClick);
+      };
+    }
+    return () => {};
+  }
+
+  let cleanup;
+
+  document.addEventListener('astro:page-load', () => {
+    if (cleanup) cleanup();
+    cleanup = initBackToTop();
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanup) cleanup();
+  });
+</script>

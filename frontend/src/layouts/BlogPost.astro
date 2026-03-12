@@ -1,0 +1,397 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: { depth: number; slug: string; text: string }[];
+};
+
+const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+		<style is:global>
+			main {
+				width: 100% !important;
+				max-width: none !important;
+				margin: 0 !important;
+				padding: clamp(0.9rem, 2vw, 1.6rem) !important;
+				box-sizing: border-box;
+			}
+		</style>
+		<style>
+			.blog-layout {
+				display: grid;
+				grid-template-columns: 280px minmax(0, 1fr);
+				gap: clamp(1rem, 2vw, 1.5rem);
+				max-width: 1220px;
+				margin: 0 auto;
+				align-items: start;
+			}
+
+			.orbit-tag {
+				position: fixed;
+				left: 1.25rem;
+				top: 1.15rem;
+				padding: 0.36rem 0.72rem;
+				border-radius: 999px;
+				background: rgba(33, 33, 33, 0.64);
+				backdrop-filter: blur(8px);
+				border: 1px solid rgba(136, 178, 255, 0.22);
+				color: #d8e9ff;
+				font-size: 0.76rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				z-index: 10;
+			}
+
+			.top-nav {
+				position: fixed;
+				top: 1.05rem;
+				right: 1.1rem;
+				display: flex;
+				gap: 0.5rem;
+				z-index: 10;
+			}
+
+			.top-nav a,
+			.top-nav span {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0.42rem 0.95rem;
+				border-radius: 999px;
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+				text-decoration: none;
+				color: var(--text-primary);
+				background: rgba(38, 38, 38, 0.75);
+				border: 1px solid var(--border-color);
+				backdrop-filter: blur(9px);
+				transition: all 0.2s ease;
+			}
+
+			.top-nav a:hover {
+				background: rgba(50, 66, 94, 0.85);
+				border-color: rgba(131, 175, 255, 0.44);
+				color: #e8f2ff;
+			}
+
+			.top-nav span {
+				background: rgba(50, 66, 94, 0.74);
+				border-color: rgba(131, 175, 255, 0.44);
+				color: #e8f2ff;
+			}
+
+			.article-content {
+				min-width: 0;
+				padding: clamp(1.2rem, 2.4vw, 2rem);
+				border-radius: 18px;
+				background:
+					radial-gradient(circle at 100% 0%, rgba(120, 170, 255, 0.16), transparent 48%),
+					rgba(24, 24, 24, 0.8);
+				backdrop-filter: blur(12px);
+				border: 1px solid rgba(149, 179, 226, 0.2);
+				box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+			}
+
+			.article-header {
+				margin-bottom: 1.3rem;
+				padding-bottom: 1.1rem;
+				border-bottom: 1px solid rgba(120, 160, 220, 0.2);
+			}
+
+			.meta {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.7rem 1.2rem;
+				font-size: 0.8rem;
+				color: #9fc9ff;
+				margin-bottom: 0.8rem;
+				letter-spacing: 0.02em;
+			}
+
+			.meta span {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.35rem;
+			}
+
+			.article-title {
+				font-size: clamp(1.55rem, 2.8vw, 2rem);
+				font-weight: 700;
+				color: #e8f2ff;
+				line-height: 1.28;
+				margin: 0;
+				text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+			}
+
+			.article-description {
+				margin-top: 0.7rem;
+				font-size: 0.96rem;
+				line-height: 1.65;
+				color: rgba(214, 228, 255, 0.85);
+			}
+
+			.hero-image {
+				margin-bottom: 1.5rem;
+				border-radius: 13px;
+				overflow: hidden;
+				border: 1px solid rgba(149, 179, 226, 0.18);
+			}
+
+			.hero-image img {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+
+			.toc-sidebar {
+				position: sticky;
+				top: 1rem;
+			}
+
+			.toc-card {
+				padding: 0.95rem;
+				border-radius: 14px;
+				background: rgba(33, 33, 33, 0.86);
+				backdrop-filter: blur(10px);
+				border: 1px solid rgba(62, 62, 62, 0.9);
+				box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+			}
+
+			.article-body {
+				font-size: 1rem;
+				line-height: 1.85;
+				color: rgba(225, 232, 245, 0.92);
+			}
+
+			.article-body :global(h2),
+			.article-body :global(h3),
+			.article-body :global(h4) {
+				color: #e9f3ff;
+				line-height: 1.35;
+				margin-top: 1.8rem;
+				margin-bottom: 0.65rem;
+			}
+
+			.article-body :global(h2) {
+				font-size: 1.32rem;
+			}
+
+			.article-body :global(h3) {
+				font-size: 1.12rem;
+			}
+
+			.article-body :global(p),
+			.article-body :global(li) {
+				color: rgba(220, 229, 244, 0.9);
+			}
+
+			.article-body :global(a) {
+				color: #9fc9ff;
+			}
+
+			.article-body :global(blockquote) {
+				margin: 1.1rem 0;
+				padding: 0.7rem 0.9rem;
+				border-left: 3px solid rgba(132, 176, 255, 0.7);
+				background: rgba(70, 100, 150, 0.1);
+				border-radius: 10px;
+				font-size: 0.96rem;
+			}
+
+			.article-body :global(blockquote.callout) {
+				border-left-width: 0;
+				padding: 0.85rem 0.95rem;
+				box-shadow: inset 0 0 0 1px var(--callout-border, rgba(131, 175, 255, 0.36));
+				background: var(--callout-bg, rgba(84, 120, 186, 0.12));
+			}
+
+			.article-body :global(.callout-title) {
+				display: flex;
+				align-items: center;
+				gap: 0.45rem;
+				margin-bottom: 0.35rem;
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				color: var(--callout-text, #b9d8ff);
+			}
+
+			.article-body :global(.callout-title::before) {
+				content: var(--callout-icon, 'ℹ️');
+			}
+
+			.article-body :global(blockquote.callout > :last-child) {
+				margin-bottom: 0;
+			}
+
+			.article-body :global(blockquote.callout[data-callout='info']) {
+				--callout-bg: rgba(64, 120, 214, 0.14);
+				--callout-border: rgba(119, 173, 255, 0.42);
+				--callout-text: #a9d0ff;
+				--callout-icon: '🛈';
+			}
+
+			.article-body :global(blockquote.callout[data-callout='warning']) {
+				--callout-bg: rgba(214, 148, 64, 0.16);
+				--callout-border: rgba(255, 186, 94, 0.45);
+				--callout-text: #ffd293;
+				--callout-icon: '⚠️';
+			}
+
+			.article-body :global(blockquote.callout[data-callout='danger']) {
+				--callout-bg: rgba(188, 76, 76, 0.16);
+				--callout-border: rgba(242, 112, 112, 0.45);
+				--callout-text: #ffb3b3;
+				--callout-icon: '⛔';
+			}
+
+			.article-body :global(blockquote.callout[data-callout='tip']) {
+				--callout-bg: rgba(66, 170, 113, 0.16);
+				--callout-border: rgba(105, 211, 152, 0.44);
+				--callout-text: #b7f1cf;
+				--callout-icon: '💡';
+			}
+
+			.article-body :global(pre) {
+				background: rgba(10, 14, 21, 0.86);
+				border: 1px solid rgba(117, 153, 220, 0.26);
+			}
+
+			.article-body :global(hr) {
+				border-top-color: rgba(110, 145, 210, 0.28);
+				margin: 2rem 0;
+			}
+
+			@media (max-width: 980px) {
+				.blog-layout {
+					grid-template-columns: minmax(0, 1fr);
+				}
+
+				.toc-sidebar {
+					order: 2;
+					position: static;
+				}
+			}
+
+			@media (max-width: 700px) {
+				.orbit-tag {
+					left: 0.8rem;
+					top: 0.75rem;
+				}
+
+				.top-nav {
+					top: auto;
+					bottom: calc(0.8rem + env(safe-area-inset-bottom));
+					left: 50%;
+					right: auto;
+					transform: translateX(-50%);
+				}
+
+				.article-content {
+					padding: 1rem;
+					margin-bottom: 3.4rem;
+				}
+
+				.article-body {
+					font-size: 0.96rem;
+					line-height: 1.78;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="global-galaxy-bg" transition:name="galaxy-bg" transition:persist>
+			<canvas id="global-galaxy-canvas" tabIndex="-1"></canvas>
+		</div>
+		<main>
+			<div class="orbit-tag">XIAOYING ARTICLE</div>
+			<nav class="top-nav" aria-label="Page switcher">
+				<a href="/">Home</a>
+				<a href="/blog">Blog</a>
+				<span>Article</span>
+			</nav>
+
+			<div class="blog-layout">
+				{headings && headings.length > 0 && (
+					<aside class="toc-sidebar">
+						<div class="toc-card">
+							<TableOfContents headings={headings} />
+						</div>
+					</aside>
+				)}
+
+				<article class="article-content">
+					<header class="article-header">
+						<div class="meta">
+							<span>📅 {pubDate?.toLocaleDateString?.('zh-CN') ?? ''}</span>
+							{updatedDate && <span>✏️ 更新于 {updatedDate.toLocaleDateString?.('zh-CN') ?? ''}</span>}
+						</div>
+						<h1 class="article-title">{title}</h1>
+						{description && <p class="article-description">{description}</p>}
+					</header>
+					{heroImage && (
+						<div class="hero-image">
+							<Image width={1020} height={510} src={heroImage} alt="" />
+						</div>
+					)}
+					<div class="article-body">
+						<slot />
+					</div>
+				</article>
+			</div>
+		</main>
+
+		<script is:inline>
+			(() => {
+				const typeAlias = {
+					waring: 'warning',
+					error: 'danger',
+					note: 'info',
+				};
+
+				function enhanceCallouts() {
+					document.querySelectorAll('.article-body blockquote').forEach((quote) => {
+						if (quote.classList.contains('callout')) return;
+						const first = quote.firstElementChild;
+						if (!first) return;
+						const text = (first.textContent || '').trim();
+						const marker = text.match(/^\[!\s*([A-Za-z]+)\s*\]/);
+						if (!marker) return;
+
+						const rawType = marker[1].toLowerCase();
+						const type = typeAlias[rawType] || rawType;
+						const titleText = type.toUpperCase();
+
+						quote.classList.add('callout');
+						quote.dataset.callout = type;
+
+						const title = document.createElement('div');
+						title.className = 'callout-title';
+						title.textContent = titleText;
+						quote.insertBefore(title, quote.firstChild);
+
+						const rest = text.replace(/^\[!\s*[A-Za-z]+\s*\]\s*/, '').trim();
+						if (rest) {
+							first.textContent = rest;
+						} else {
+							first.remove();
+						}
+					});
+				}
+
+				enhanceCallouts();
+				document.addEventListener('astro:page-load', enhanceCallouts);
+			})();
+		</script>
+	</body>
+</html>

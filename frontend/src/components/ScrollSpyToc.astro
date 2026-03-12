@@ -1,0 +1,213 @@
+---
+const { headings } = Astro.props;
+
+// Helper to build nested TOC tree
+function buildToc(headings) {
+  const toc = [];
+  const parentStack = [];
+
+  headings.forEach((h) => {
+    const item = { ...h, children: [] };
+
+    while (parentStack.length > 0 && parentStack[parentStack.length - 1].depth >= item.depth) {
+      parentStack.pop();
+    }
+
+    if (parentStack.length === 0) {
+      toc.push(item);
+    } else {
+      parentStack[parentStack.length - 1].children.push(item);
+    }
+
+    parentStack.push(item);
+  });
+
+  return toc;
+}
+
+const toc = buildToc(headings);
+---
+
+<nav class="wiki-toc">
+  <div class="toc-container">
+    <div class="toc-title">Contents</div>
+    <ul class="toc-list">
+      {toc.map((heading) => (
+        <li>
+          <a href={`#${heading.slug}`} class="toc-link" data-slug={heading.slug}>
+            {heading.text}
+          </a>
+          {heading.children.length > 0 && (
+            <ul>
+              {heading.children.map((subheading) => (
+                <li>
+                  <a href={`#${subheading.slug}`} class="toc-link" data-slug={subheading.slug}>
+                    {subheading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .wiki-toc {
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    padding: 1rem;
+    font-size: 0.9rem;
+    /* Hide scrollbar for TOC itself */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .wiki-toc::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toc-container {
+    border-left: 2px solid var(--border-color);
+    padding-left: 1rem;
+  }
+
+  .toc-title {
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    color: var(--text-heading);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+
+  .toc-list, .toc-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc-list li {
+    margin-bottom: 0.4rem;
+    line-height: 1.4;
+  }
+
+  .toc-list ul {
+    margin-top: 0.4rem;
+    padding-left: 1rem;
+  }
+
+  .toc-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s, border-left-color 0.2s;
+    display: block;
+    border-left: 2px solid transparent;
+    padding-left: 0.5rem;
+    margin-left: -1rem; /* Align with border */
+    border-bottom: none;
+  }
+
+  .toc-link:hover {
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: none;
+  }
+
+  .toc-link.active {
+    color: var(--accent);
+    font-weight: 600;
+    border-left-color: var(--accent);
+  }
+</style>
+
+<script>
+  // Encapsulate logic to handle View Transitions
+  function initToc() {
+    const tocLinks = document.querySelectorAll('.toc-link');
+    if (tocLinks.length === 0) return;
+
+    const sections = Array.from(tocLinks).map(link => {
+      const id = link.getAttribute('data-slug');
+      return document.getElementById(id);
+    }).filter(section => section);
+
+    function updateActiveLink() {
+      const scrollY = window.scrollY;
+      
+      let activeSection = null;
+
+      // Find the section that is currently in view
+      for (let i = 0; i < sections.length; i++) {
+        const section = sections[i];
+        const rect = section.getBoundingClientRect();
+        
+        // Check if section top is near the top of the viewport
+        if (rect.top <= 150) {
+          activeSection = section;
+        } else {
+          break;
+        }
+      }
+
+      tocLinks.forEach(link => link.classList.remove('active'));
+      
+      if (activeSection) {
+        const activeLink = document.querySelector(`.toc-link[data-slug="${activeSection.id}"]`);
+        if (activeLink) {
+          activeLink.classList.add('active');
+        }
+      }
+    }
+
+    // Event Listeners
+    const onScroll = () => requestAnimationFrame(updateActiveLink);
+    window.addEventListener('scroll', onScroll);
+    
+    // Initial check
+    updateActiveLink();
+
+    // Smooth scroll on click
+    const onClick = (e) => {
+        e.preventDefault();
+        const id = e.currentTarget.getAttribute('data-slug');
+        const target = document.getElementById(id);
+        if (target) {
+          if (window.lenis) {
+            window.lenis.scrollTo(target, { offset: 0 });
+          } else {
+            const top = target.getBoundingClientRect().top + window.pageYOffset;
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+        }
+    };
+
+    tocLinks.forEach(link => {
+      link.addEventListener('click', onClick);
+    });
+
+    // Cleanup function for View Transitions
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      tocLinks.forEach(link => {
+        link.removeEventListener('click', onClick);
+      });
+    };
+  }
+
+  // Handle View Transitions
+  let cleanup;
+
+  // Runs on initial load and after every navigation
+  document.addEventListener('astro:page-load', () => {
+    if (cleanup) cleanup();
+    cleanup = initToc();
+  });
+
+  // Cleanup before swapping pages (optional, but good practice)
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanup) cleanup();
+  });
+</script>

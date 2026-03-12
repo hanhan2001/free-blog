@@ -1,0 +1,22 @@
+{
+  "name": "helpless-heliosphere",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0 --port 12345",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.13",
+    "@astrojs/rss": "^4.0.15",
+    "@astrojs/sitemap": "^3.7.0",
+    "@astrojs/vue": "^5.1.4",
+    "astro": "^5.18.0",
+    "remark-toc": "^9.0.0",
+    "sharp": "^0.34.3",
+    "unist-util-visit": "^5.1.0",
+    "vue": "^3.5.29"
+  }
+}

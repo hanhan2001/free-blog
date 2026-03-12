@@ -1,0 +1,258 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_TITLE } from '../../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const planets = posts.map((post, index) => ({
+	slug: post.id,
+	title: post.data.title,
+	description: post.data.description ?? '',
+	index,
+}));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Blog | ${SITE_TITLE}`} description="Galaxy blog map" />
+		<style>
+			body {
+				overflow: hidden;
+			}
+
+			main {
+				position: fixed;
+				inset: 0;
+				width: 100vw;
+				height: 100vh;
+				margin: 0;
+				padding: 0;
+				max-width: none;
+				overflow: hidden;
+				pointer-events: none;
+			}
+
+			.orbit-tag {
+				position: fixed;
+				left: 1.25rem;
+				top: 1.15rem;
+				padding: 0.36rem 0.72rem;
+				border-radius: 999px;
+				background: rgba(33, 33, 33, 0.64);
+				backdrop-filter: blur(8px);
+				border: 1px solid rgba(136, 178, 255, 0.22);
+				color: #d8e9ff;
+				font-size: 0.76rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				z-index: 4;
+			}
+
+			.float-nav {
+				position: fixed;
+				top: 1.05rem;
+				right: 1.1rem;
+				display: flex;
+				gap: 0.55rem;
+				pointer-events: auto;
+				z-index: 4;
+			}
+
+			.float-nav a,
+			.float-nav span {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0.42rem 0.95rem;
+				border-radius: 999px;
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+				text-decoration: none;
+				color: var(--text-primary);
+				background: rgba(38, 38, 38, 0.75);
+				border: 1px solid var(--border-color);
+				backdrop-filter: blur(9px);
+			}
+
+			.float-nav span {
+				background: rgba(50, 66, 94, 0.74);
+				border-color: rgba(131, 175, 255, 0.44);
+				color: #e8f2ff;
+			}
+
+			.hud {
+				position: fixed;
+				left: 1.15rem;
+				bottom: 1.2rem;
+				width: min(92vw, 520px);
+				padding: 0.92rem 1.08rem;
+				border-radius: 15px;
+				background: rgba(30, 30, 30, 0.8);
+				backdrop-filter: blur(12px);
+				border: 1px solid rgba(149, 179, 226, 0.2);
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+				color: var(--text-primary);
+				font-size: 0.86rem;
+				line-height: 1.45;
+				z-index: 4;
+			}
+
+			.hud-title {
+				font-size: 0.78rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #9fc9ff;
+				margin-bottom: 0.52rem;
+			}
+
+			.hud p {
+				margin: 0.22rem 0;
+			}
+
+			.mobile-controls {
+				display: none;
+			}
+
+			@media (max-width: 680px) {
+				.float-nav {
+					top: auto;
+					bottom: calc(0.8rem + env(safe-area-inset-bottom));
+					right: 50%;
+					transform: translateX(50%);
+				}
+
+				.hud {
+					left: 0.8rem;
+					bottom: calc(4.8rem + env(safe-area-inset-bottom));
+					width: calc(100vw - 1.6rem);
+					font-size: 0.81rem;
+					padding: 0.62rem 0.78rem;
+					max-height: 3.1rem;
+					overflow: hidden;
+					opacity: 0.88;
+				}
+
+				.hud .hud-extra {
+					display: none;
+				}
+
+				.hud:active,
+				.hud:focus-within {
+					max-height: 10rem;
+					opacity: 1;
+				}
+
+				.hud:active .hud-extra,
+				.hud:focus-within .hud-extra {
+					display: block;
+				}
+
+				.mobile-controls {
+					display: block;
+					position: fixed;
+					inset: 0;
+					z-index: 5;
+					pointer-events: none;
+				}
+
+				.touch-joystick {
+					position: absolute;
+					left: 0.9rem;
+					bottom: calc(0.9rem + env(safe-area-inset-bottom));
+					width: 86px;
+					height: 86px;
+					border-radius: 50%;
+					background: rgba(10, 16, 28, 0.35);
+					border: 1px solid rgba(136, 178, 255, 0.35);
+					backdrop-filter: blur(6px);
+					pointer-events: auto;
+				}
+
+				.touch-joystick-knob {
+					position: absolute;
+					left: 50%;
+					top: 50%;
+					width: 34px;
+					height: 34px;
+					margin-left: -17px;
+					margin-top: -17px;
+					border-radius: 50%;
+					background: rgba(159, 208, 255, 0.45);
+					border: 1px solid rgba(200, 230, 255, 0.5);
+					box-shadow: 0 0 14px rgba(131, 175, 255, 0.3);
+				}
+
+				.touch-lookpad {
+					position: absolute;
+					right: 0;
+					top: 24%;
+					width: 54vw;
+					height: 58vh;
+					pointer-events: auto;
+				}
+
+				.touch-buttons {
+					position: absolute;
+					right: 0.9rem;
+					bottom: calc(0.9rem + env(safe-area-inset-bottom));
+					display: flex;
+					gap: 0.55rem;
+					pointer-events: auto;
+				}
+
+				.touch-btn {
+					padding: 0.48rem 0.82rem;
+					border-radius: 999px;
+					font-size: 0.76rem;
+					font-weight: 700;
+					letter-spacing: 0.02em;
+					border: 1px solid rgba(131, 175, 255, 0.45);
+					background: rgba(22, 32, 48, 0.7);
+					color: #e8f2ff;
+					backdrop-filter: blur(8px);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div id="global-galaxy-bg" transition:name="galaxy-bg" transition:persist>
+			<canvas id="global-galaxy-canvas" tabIndex="-1"></canvas>
+		</div>
+		<main>
+			<div class="orbit-tag">XIAOYING ORBIT</div>
+
+			<nav class="float-nav" aria-label="Page switcher">
+				<a href="/">Home</a>
+				<span>Blog</span>
+				<a href="/about">About</a>
+			</nav>
+
+			<section class="hud" aria-label="探索提示" tabindex="0">
+				<div class="hud-title">Galaxy Explore Mode</div>
+				<p>点击画面后：W/A/S/D 移动，鼠标转向，Shift 冲刺，E 进入。</p>
+				<p class="hud-extra">手机端：左下摇杆移动，右侧滑动转向，右下 Enter 进入星球。</p>
+			</section>
+
+			<div class="mobile-controls" aria-hidden="true">
+				<div id="touch-joystick" class="touch-joystick">
+					<div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+				</div>
+				<div id="touch-lookpad" class="touch-lookpad"></div>
+				<div class="touch-buttons">
+					<button id="touch-sprint" class="touch-btn" type="button">Sprint</button>
+					<button id="touch-enter" class="touch-btn" type="button">Enter</button>
+				</div>
+			</div>
+		</main>
+
+		<script is:inline define:vars={{ planets }}>
+			window.__BLOG_PLANETS__ = planets;
+			window.dispatchEvent(new CustomEvent('blog-planets-updated'));
+		</script>
+	</body>
+</html>

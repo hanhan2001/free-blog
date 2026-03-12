@@ -1,0 +1,136 @@
+---
+const { headings } = Astro.props;
+
+function buildToc(items: { depth: number; slug: string; text: string }[]) {
+	const toc: Array<{ depth: number; slug: string; text: string; children: any[] }> = [];
+	const stack: Array<{ depth: number; slug: string; text: string; children: any[] }> = [];
+
+	for (const item of items) {
+		const node = { ...item, children: [] as any[] };
+		while (stack.length > 0 && stack[stack.length - 1].depth >= node.depth) {
+			stack.pop();
+		}
+		if (stack.length === 0) {
+			toc.push(node);
+		} else {
+			stack[stack.length - 1].children.push(node);
+		}
+		stack.push(node);
+	}
+
+	return toc;
+}
+
+const toc = buildToc(headings ?? []);
+---
+
+<nav class="toc" aria-label="文章目录">
+	<h2>目录导航</h2>
+	<ul>
+		{
+			toc.map((heading) => (
+				<li class="toc-item toc-level-1">
+					<a href={`#${heading.slug}`}>{heading.text}</a>
+					{heading.children.length > 0 && (
+						<ul class="toc-sub">
+							{heading.children.map((subheading: { slug: string; text: string }) => (
+								<li class="toc-item toc-level-2">
+									<a href={`#${subheading.slug}`}>{subheading.text}</a>
+								</li>
+							))}
+						</ul>
+					)}
+				</li>
+			))
+		}
+	</ul>
+</nav>
+
+<style>
+	.toc {
+		padding: 0;
+	}
+
+	.toc h2 {
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		margin: 0 0 0.72rem 0;
+		color: #d3d3d3;
+		font-weight: 700;
+	}
+
+	.toc ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.toc-item {
+		position: relative;
+	}
+
+	.toc-level-1 {
+		margin-bottom: 0.42rem;
+	}
+
+	.toc-level-1 > a {
+		text-decoration: none;
+		color: #e6e6e6;
+		font-size: 0.86rem;
+		font-weight: 650;
+		line-height: 1.42;
+		transition: all 0.18s ease;
+		display: block;
+		padding: 0.38rem 0.64rem;
+		border-radius: 9px;
+		border-left: 2px solid #6c6c6c;
+		background: rgba(38, 38, 38, 0.85);
+	}
+
+	.toc-level-1 > a:hover {
+		color: #ffffff;
+		background: rgba(56, 56, 56, 0.9);
+		border-left-color: #a7a7a7;
+	}
+
+	.toc-sub {
+		margin-top: 0.24rem;
+		margin-left: 0.78rem;
+		padding-left: 0.58rem;
+		border-left: 1px dashed rgba(128, 128, 128, 0.45);
+	}
+
+	.toc-level-2 {
+		margin-bottom: 0.16rem;
+	}
+
+	.toc-level-2::before {
+		content: '';
+		position: absolute;
+		left: -0.6rem;
+		top: 0.95rem;
+		width: 0.38rem;
+		height: 1px;
+		background: rgba(145, 145, 145, 0.5);
+	}
+
+	.toc-level-2 > a {
+		text-decoration: none;
+		color: rgba(190, 190, 190, 0.9);
+		font-size: 0.79rem;
+		font-weight: 520;
+		line-height: 1.38;
+		transition: all 0.18s ease;
+		display: block;
+		padding: 0.3rem 0.55rem;
+		border-radius: 8px;
+		border-left: 2px solid transparent;
+	}
+
+	.toc-level-2 > a:hover {
+		color: #f0f0f0;
+		background: rgba(50, 50, 50, 0.88);
+		border-left-color: #8f8f8f;
+	}
+</style>
