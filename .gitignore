@@ -1,6 +1,7 @@
 **/agent/**
 **/target/**
 **/dist/**
+**/.obsidian/**
 
 ### IntelliJ IDEA ###
 .idea/**
