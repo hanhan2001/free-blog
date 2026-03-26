@@ -6,6 +6,7 @@ import { ClientRouter } from 'astro:transitions';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
+import GalaxySpaLoader from './GalaxySpaLoader.astro';
 
 interface Props {
 	title: string;
@@ -24,10 +25,7 @@ const { title, description, image = FallbackImage } = Astro.props;
 	import { navigate } from 'astro:transitions/client';
 	window.__astroNavigate = navigate;
 </script>
-<script src="/vendor/three.min.js" defer></script>
-<script type="module">
-	import '/src/scripts/galaxy-spa/index.ts';
-</script>
+<GalaxySpaLoader />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -68,3 +66,147 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image.src, Astro.url)} />
+
+<!-- FloatNav - persistent across page transitions -->
+<div class="orbit-tag" data-float-nav="tag" transition:persist></div>
+<nav class="float-nav" aria-label="Page switcher" data-float-nav="nav" transition:persist>
+	<a href="/" data-page="home">Home</a>
+	<a href="/blog" data-page="blog">Blog</a>
+</nav>
+
+<script is:inline>
+	const FLOAT_NAV_TAG_ID = 'persistent-float-nav-tag';
+	const FLOAT_NAV_NAV_ID = 'persistent-float-nav';
+
+	function getOrCreateFloatNav() {
+		let tag = document.getElementById(FLOAT_NAV_TAG_ID);
+		let nav = document.getElementById(FLOAT_NAV_NAV_ID);
+		
+		if (!tag) {
+			tag = document.createElement('div');
+			tag.id = FLOAT_NAV_TAG_ID;
+			tag.className = 'orbit-tag';
+			document.body.appendChild(tag);
+		}
+		
+		if (!nav) {
+			nav = document.createElement('nav');
+			nav.id = FLOAT_NAV_NAV_ID;
+			nav.className = 'float-nav';
+			nav.setAttribute('aria-label', 'Page switcher');
+			document.body.appendChild(nav);
+		}
+		
+		return { tag, nav };
+	}
+
+	function updateFloatNav() {
+		const { tag, nav } = getOrCreateFloatNav();
+		const path = window.location.pathname;
+		const isHome = path === '/' || path === '';
+		const isBlog = path === '/blog' || path === '/blog/';
+		const isArticle = path.startsWith('/blog/') && !isBlog;
+		
+		tag.textContent = isArticle ? 'XIAOYING ARTICLE' : 'XIAOYING ORBIT';
+		
+		const items = [
+			{ href: '/', label: 'Home', active: isHome },
+			{ href: '/blog', label: 'Blog', active: isBlog || isArticle },
+		];
+		
+		nav.innerHTML = '';
+		items.forEach(item => {
+			if (item.active) {
+				const span = document.createElement('span');
+				span.textContent = item.label;
+				nav.appendChild(span);
+			} else {
+				const a = document.createElement('a');
+				a.href = item.href;
+				a.textContent = item.label;
+				nav.appendChild(a);
+			}
+		});
+	}
+
+	document.addEventListener('astro:page-load', updateFloatNav);
+	if (document.readyState === 'complete' || document.readyState === 'interactive') {
+		updateFloatNav();
+	} else {
+		document.addEventListener('DOMContentLoaded', updateFloatNav);
+	}
+</script>
+
+<style is:global>
+	.orbit-tag {
+		position: fixed;
+		left: 1.25rem;
+		top: 1.15rem;
+		padding: 0.36rem 0.72rem;
+		border-radius: 999px;
+		background: var(--bg-primary);
+		backdrop-filter: blur(8px);
+		border: 1px solid rgba(136, 178, 255, 0.22);
+		color: #d8e9ff;
+		font-size: 0.76rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		z-index: 100;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.float-nav {
+		position: fixed;
+		top: 1.05rem;
+		right: 1.1rem;
+		display: flex;
+		gap: 0.55rem;
+		z-index: 100;
+		pointer-events: auto;
+	}
+
+	.float-nav a,
+	.float-nav span {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.42rem 0.95rem;
+		border-radius: 999px;
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		text-decoration: none;
+		color: var(--text-primary);
+		background: var(--bg-secondary);
+		border: 1px solid var(--border-color);
+		backdrop-filter: blur(9px);
+		transition: all 0.2s ease;
+	}
+
+	.float-nav a:hover {
+		background: var(--bg-card-hover);
+		border-color: rgba(131, 175, 255, 0.44);
+		color: #e8f2ff;
+	}
+
+	.float-nav span {
+		background: rgba(50, 66, 94, 0.74);
+		border-color: rgba(131, 175, 255, 0.44);
+		color: #e8f2ff;
+	}
+
+	@media (max-width: 680px) {
+		.orbit-tag {
+			left: 0.8rem;
+			top: 0.75rem;
+		}
+
+		.float-nav {
+			top: auto;
+			bottom: calc(0.8rem + env(safe-area-inset-bottom));
+			right: 50%;
+			transform: translateX(50%);
+		}
+	}
+</style>

@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
-import FloatNav from '../components/FloatNav.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog')).sort(
@@ -17,7 +16,7 @@ const planets = posts.map((post, index) => ({
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
@@ -94,8 +93,6 @@ const planets = posts.map((post, index) => ({
 			<canvas id="global-galaxy-canvas" tabindex="-1"></canvas>
 		</div>
 		<main>
-			<FloatNav current="home" />
-
 			<section class="profile-card" aria-label="用户信息">
 				<div class="profile-title">Profile Beacon</div>
 				<div class="profile-grid">

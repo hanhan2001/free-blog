@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
-import FloatNav from '../components/FloatNav.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
@@ -12,7 +11,7 @@ type Props = CollectionEntry<'blog'>['data'] & {
 const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.props;
 ---
 
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<BaseHead title={title} description={description} />
 		<style is:global>
@@ -263,8 +262,6 @@ const { title, description, pubDate, updatedDate, heroImage, headings } = Astro.
 			<canvas id="global-galaxy-canvas" tabIndex="-1"></canvas>
 		</div>
 		<main>
-			<FloatNav current="article" />
-
 			<div class="blog-layout">
 				{headings && headings.length > 0 && (
 					<aside class="toc-sidebar">

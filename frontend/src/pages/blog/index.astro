@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
-import FloatNav from '../../components/FloatNav.astro';
 import { SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
@@ -17,7 +16,7 @@ const planets = posts.map((post, index) => ({
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<BaseHead title={`Blog | ${SITE_TITLE}`} description="Galaxy blog map" />
 		<style>
@@ -169,8 +168,6 @@ const planets = posts.map((post, index) => ({
 			<canvas id="global-galaxy-canvas" tabIndex="-1"></canvas>
 		</div>
 		<main>
-			<FloatNav current="blog" />
-
 			<section class="hud" aria-label="探索提示" tabindex="0">
 				<div class="hud-title">Galaxy Explore Mode</div>
 				<p>点击画面后：W/A/S/D 移动，鼠标转向，Shift 冲刺，E 进入。</p>
