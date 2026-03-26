@@ -1,14 +1,17 @@
-export {};
+export interface GalaxyOptions {
+	planetColor?: string;
+	planetHoverColor?: string;
+}
 
 declare global {
 	interface Window {
-		THREE: typeof import('three');
 		__GALAXY_BG__?: {
 			setModeByPath: (pathname: string) => void;
 			loadPlanets: () => void;
 			rebind: () => void;
 			queueRouteSync: () => void;
 		};
+		__GALAXY__?: typeof import('./index');
 		__BLOG_PLANETS__?: Array<{
 			slug: string;
 			title: string;
@@ -23,7 +26,8 @@ export interface BlogPlanet {
 }
 
 export interface GalaxyState {
-	mode: 'far' | 'explore' | 'article-orbit' | 'transition-to-explore' | 'transition-to-far';
+	mode: 'far' | 'explore' | 'article-orbit' | 'transition-to-explore' | 'transition-to-far' | 'transition-to-article';
+	pageState: 'home' | 'blog' | 'article';
 	last: number;
 
 	targetDist: number;
@@ -68,8 +72,6 @@ export interface GalaxyState {
 	articleOrbitPitch: number;
 	articleOrbitDist: number;
 
-	transition: TransitionState | null;
-
 	lastPath: string;
 	routeSyncQueued: boolean;
 
@@ -83,20 +85,4 @@ export interface GalaxyState {
 
 	PLANET_COLOR: import('three').Color;
 	PLANET_HOVER_COLOR: import('three').Color;
-}
-
-export interface TransitionState {
-	t: number;
-	duration: number;
-	startDist: number;
-	endDist: number;
-	startYaw: number;
-	endYaw: number;
-	startPitch: number;
-	endPitch: number;
-	startPos: import('three').Vector3 | null;
-	startQuat: import('three').Quaternion | null;
-	useLookSlerp: boolean;
-	_spinRate?: number;
-	type: 'to-explore' | 'to-far';
 }

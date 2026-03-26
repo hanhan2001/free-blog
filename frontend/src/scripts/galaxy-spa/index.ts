@@ -1,103 +1,107 @@
-import { PLANET_SELECT_RANGE, RNG_SEED } from './constants';
-import { mulberry32 } from './utils';
-import { ensureDomElements } from './dom';
-import { createState } from './state';
-import { initScene, addStars, resizeRenderer } from './scene';
-import { createPlanetSystem } from './planets';
-import { createModeController } from './modes';
-import { setupInputHandlers } from './input';
+/**
+ * Galaxy - 银河系 3D 引擎主类
+ * 类似 THREE 的类风格模块化
+ */
+import type { GalaxyOptions } from './types';
+import { GalaxyScene } from './core/Scene';
+import { GalaxyStateManager } from './core/State';
+import { GalaxyCameraController } from './core/Camera';
+import { GalaxyPlanets } from './systems/Planets';
+import { GalaxyModes } from './systems/Modes';
+import { GalaxyInput } from './systems/Input';
 
-(() => {
-	if (!window.THREE) {
-		console.error('[galaxy-spa] THREE not loaded');
-		return;
+export class Galaxy {
+	// 核心模块
+	private scene: any;
+	private state: any;
+	private camera: any;
+	private planets: any;
+	private modes: any;
+	private input: any;
+
+	// 渲染循环
+	private animationId: number | null = null;
+
+	constructor(options: GalaxyOptions = {}) {
+		this.scene = new GalaxyScene();
+		this.state = new GalaxyStateManager({
+			planetColor: options.planetColor || '#69a6ff',
+			planetHoverColor: options.planetHoverColor || '#9fd0ff',
+		});
+		this.camera = new GalaxyCameraController(this.state, this.scene.camera);
+		this.planets = new GalaxyPlanets(this.state, this.scene, this.camera.camera);
+		this.modes = new GalaxyModes(this.state, this.scene, this.camera, this.planets);
+		this.input = new GalaxyInput(this.state, this.modes, this.scene.canvas);
+
+		this.init();
 	}
 
-	if (window.__GALAXY_BG__?.queueRouteSync) {
-		window.__GALAXY_BG__.queueRouteSync();
-		return;
+	private init(): void {
+		const dom = this.scene.ensureDomElements();
+
+		this.scene.setupRenderer();
+		this.scene.addStars(this.scene.getRandom());
+		this.scene.resize();
+
+		this.modes.applyRouteState();
+		this.planets.loadPlanets();
+
+		this.startRenderLoop();
+		this.setupResizeHandler();
+		this.setupInputHandlers(dom.rebind);
+
+		this.exposeToWindow();
 	}
 
-	const THREE = window.THREE;
-	const PLANET_COLOR = new THREE.Color('#69a6ff');
-	const PLANET_HOVER_COLOR = new THREE.Color('#9fd0ff');
+	private startRenderLoop(): void {
+		const tick = (now: number) => {
+			this.update(now);
+			this.scene.renderer.render(this.scene.scene, this.scene.camera);
+			this.animationId = requestAnimationFrame(tick);
+		};
 
-	const { root, canvas, crosshairEl, targetLabelEl, rebind } = ensureDomElements();
-	const state = createState(THREE, { PLANET_COLOR, PLANET_HOVER_COLOR });
+		this.animationId = requestAnimationFrame(tick);
+	}
 
-	const { scene, camera, renderer, raycaster, planetsGroup } = initScene(THREE, canvas);
-	raycaster.far = PLANET_SELECT_RANGE;
+	private update(now: number): void {
+		const dt = Math.min(0.033, (now - this.state.getLastTime()) / 1000);
+		this.state.setLastTime(now);
 
-	const rng = mulberry32(RNG_SEED);
-	const random = () => rng();
+		this.camera.update(dt);
+		this.modes.update(dt);
+		this.planets.update(dt);
+	}
 
-	const planets = createPlanetSystem(THREE, {
-		state,
-		scene,
-		camera,
-		planetsGroup,
-		root,
-		canvas,
-		crosshairEl,
-		targetLabelEl,
-		raycaster,
-	});
+	private setupResizeHandler(): void {
+		window.addEventListener('resize', () => this.scene.resize());
+	}
 
-	const modeCtrl = createModeController(THREE, {
-		state,
-		camera,
-		canvas,
-		root,
-		planetsGroup,
-		onLoadPlanets: () => {
-			rebind();
-			planets.loadPlanets();
-		},
-	});
+	private setupInputHandlers(rebind: () => void): void {
+		const queueRouteSync = () => this.modes.queueRouteSync();
+		this.input.setup(rebind, queueRouteSync);
+	}
 
-	const queueRouteSync = () => modeCtrl.queueRouteSync();
+	private exposeToWindow(): void {
+		window.__GALAXY_BG__ = {
+			setModeByPath: (pathname: string) => this.modes.setModeByPath(pathname),
+			loadPlanets: () => this.planets.loadPlanets(),
+			rebind: () => this.scene.rebind(),
+			queueRouteSync: () => this.modes.queueRouteSync(),
+		};
+	}
 
-	setupInputHandlers({
-		state,
-		camera,
-		canvas,
-		modeCtrl,
-		queueRouteSync,
-	});
-
-	window.addEventListener('resize', () => resizeRenderer(camera, renderer));
-
-	addStars(THREE, scene, random);
-	resizeRenderer(camera, renderer);
-	modeCtrl.applyRouteState();
-
-	function tick(now: number) {
-		rebind();
-		const dt = Math.min(0.033, (now - state.last) / 1000);
-		state.last = now;
-
-		if (state.mode === 'transition-to-explore' || state.mode === 'transition-to-far') {
-			modeCtrl.updateTransition(dt);
-		} else if (state.mode === 'explore') {
-			modeCtrl.updateExplore(dt);
-		} else if (state.mode === 'article-orbit') {
-			modeCtrl.updateArticleOrbit(dt);
-		} else {
-			modeCtrl.updateFar(dt);
+	// 公开方法
+	public dispose(): void {
+		if (this.animationId) {
+			cancelAnimationFrame(this.animationId);
+			this.animationId = null;
 		}
-
-		planets.updatePlanetHover(dt);
-		planets.updatePlanetLabels();
-		renderer.render(scene, camera);
-		requestAnimationFrame(tick);
+		this.input.dispose();
+		this.planets.dispose();
 	}
+}
 
-	requestAnimationFrame(tick);
-
-	window.__GALAXY_BG__ = {
-		setModeByPath: modeCtrl.setModeByPath,
-		loadPlanets: planets.loadPlanets,
-		rebind,
-		queueRouteSync,
-	};
-})();
+// 导出静态常量和工具
+export * from './core/index';
+export * from './systems/index';
+export * from './types';
